@@ -777,7 +777,7 @@ test("indentation and repeated spaces survive into the sent HTML and back to pla
   await expect(page.getByLabel("Message", { exact: true })).toHaveValue("Total:   42\n    indented    cell");
 });
 
-test("the formatting toolbar covers text styles, colours, links and blocks, all surviving a reload", async ({ page }) => {
+test("the formatting toolbar covers text styles, colours, links and blocks, all surviving a reload", async ({ page }, testInfo) => {
   await fixture(page, {});
   await page.goto("/compose");
   await page.getByLabel("To", { exact: true }).fill("alice@example.test");
@@ -816,7 +816,9 @@ test("the formatting toolbar covers text styles, colours, links and blocks, all 
   await expect(page.locator("dialog.command-dialog[open]")).toHaveCount(0);
   await toolbar.getByRole("button", { name: "Align centre", exact: true }).click();
   await expect(toolbar.getByRole("button", { name: "Align centre", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await message.press("End");
+  // Collapse the selected linked text before starting the next paragraph.
+  // End scrolls without moving the caret on macOS.
+  await message.press("ArrowRight");
   await message.press("Enter");
   await toolbar.getByRole("button", { name: "Align left", exact: true }).click();
   await page.keyboard.type("Quoted");
@@ -825,6 +827,7 @@ test("the formatting toolbar covers text styles, colours, links and blocks, all 
   await expect(toolbar.getByRole("button", { name: "Quote", exact: true })).toHaveAttribute("aria-pressed", "true");
   await toolbar.getByRole("button", { name: "Horizontal line", exact: true }).click();
   await expect(message.locator("hr")).toHaveCount(1);
+  await expect(message.locator('a[href="https://example.test/docs"]')).toHaveText("Body text");
   await expect(page.getByRole("status")).toHaveText("Draft saved on this device");
   await page.reload();
   await expect(message.locator("h1")).toHaveText("Title");
@@ -833,6 +836,7 @@ test("the formatting toolbar covers text styles, colours, links and blocks, all 
   await expect(message.locator('[style*="color: #d93025"]')).toHaveText("Body text");
   await expect(message.locator("blockquote")).toHaveText("Quoted");
   await expect(message.locator("hr")).toHaveCount(1);
+  await page.screenshot({ path: testInfo.outputPath("rich-text-restored.png") });
   // Clearing removes character formatting; undo and redo go through the editor history.
   await message.locator("h1").click();
   await message.press("ControlOrMeta+a");

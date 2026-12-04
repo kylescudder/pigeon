@@ -377,7 +377,11 @@ pub fn read(src: &Path, passphrase: &str) -> Result<Payload, BackupError> {
     if !decryptor.is_scrypt() {
         return Err(BackupError::Damaged);
     }
-    let identity = age::scrypt::Identity::new(SecretString::from(passphrase.to_owned()));
+    let mut identity = age::scrypt::Identity::new(SecretString::from(passphrase.to_owned()));
+    // age calibrates its default limit to current CPU speed/load. A busy or
+    // slower device must still open our fixed-cost backups, while untrusted
+    // files must not request more memory/CPU than our writer uses.
+    identity.set_max_work_factor(SCRYPT_LOG_N);
     let reader = decryptor
         .decrypt(std::iter::once(&identity as &dyn age::Identity))
         .map_err(decrypt_error)?;
