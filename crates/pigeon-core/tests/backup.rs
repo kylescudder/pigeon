@@ -243,6 +243,27 @@ fn assert_no_plaintext(dir: &Path) {
 }
 
 #[test]
+fn fixed_cost_backups_open_on_busy_devices() {
+    // A version-1 backup of an empty store, written with log N=18.
+    // Keep the ciphertext fixed: decryption must not depend on calibrating
+    // encryption and decryption under the same current machine load.
+    let encrypted = data_encoding::BASE64
+        .decode(
+            include_str!("fixtures/empty-backup-v1.base64")
+                .trim()
+                .as_bytes(),
+        )
+        .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("existing.pigeon-backup");
+    std::fs::write(&file, encrypted).unwrap();
+    let summary = backup::summary(&file, "synthetic fixture passphrase").unwrap();
+    assert_eq!(summary.accounts, 0);
+    assert_eq!(summary.passwords, 0);
+    assert_eq!(summary.saved_searches, 0);
+}
+
+#[test]
 fn backup_restores_local_data_and_passwords_on_a_new_device_without_mail() {
     let (source, account_id) = populated();
     let out = tempfile::tempdir().unwrap();

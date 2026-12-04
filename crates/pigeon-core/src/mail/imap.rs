@@ -877,6 +877,9 @@ mod tests {
                     Err(error) => panic!("{error}"),
                 };
                 workers.push(std::thread::spawn(move || {
+                    // Accepted sockets inherit O_NONBLOCK on macOS, unlike Linux.
+                    // Only the listener polls; each scripted session blocks for input.
+                    stream.set_nonblocking(false).unwrap();
                     stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
                     stream.write_all(b"* OK Synthetic IMAP\r\n").unwrap();
                     let mut reader = BufReader::new(stream.try_clone().unwrap());
