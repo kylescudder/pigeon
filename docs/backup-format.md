@@ -44,6 +44,11 @@ To inspect a backup outside Pigeon, use `age -d pigeon-….pigeon-backup` with t
 
 ## Taking a backup while Pigeon runs
 
+The reader accepts scrypt work factors up to the writer's fixed log N=18,
+independently of age's device-speed calibration. A slower or busy device can
+therefore open existing Pigeon backups, while a crafted file cannot request a
+higher CPU/memory cost than the writer uses.
+
 The backup opens its own connection to the store and reads every table inside one read transaction. With SQLite's WAL, that is a consistent snapshot even while sync writes. The engine's main connection is not held, so reading, searching, and syncing carry on. Account passwords are then read from the keyring for the accounts in that snapshot. An account with no saved password is backed up without one and asks for it after a restore.
 
 The file is written as `.<name>.partial-<random>` beside the destination with mode 0600, synced, and renamed into place. A failure leaves no partial file behind.
