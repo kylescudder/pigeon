@@ -172,12 +172,26 @@ changes the Bun version, too. CI recomputes both hashes before building, so a
 cached dependency output cannot hide stale hashes. Renovate PRs include this
 reminder; hash updates are a maintainer step rather than a hosted Renovate task.
 
-Run `bun run test` for typecheck and the production-build browser suite,
-or `bun run test:e2e` for the browser suite alone. Install Chromium with
-`bunx --no-install playwright install chromium` on a compatible browser-test host.
-CI runs it on Ubuntu in dark, light, and narrow layouts. Native-command test
-fixtures exercise frontend feedback; real keyring and viewer-isolation checks
-remain part of the native self-test.
+Run `bun run test` for typecheck, the native command contract and the
+production-build browser suite, or `bun run test:e2e` for the browser suite
+alone. Install Chromium with `bunx --no-install playwright install chromium` on
+a compatible browser-test host. CI runs it on Ubuntu in dark, light, and narrow
+layouts. The browser suite answers native commands with in-page fakes, so it
+covers interface states, not the desktop app's backend. After a full run,
+`tests/e2e/verify-results.ts` fails if any test was skipped, flaky or failed,
+or if fewer tests ran than its minimum. `bun run test:contract` checks that
+every command the frontend calls is registered, permitted and sent the
+arguments the Rust command reads, and that the fakes only answer real commands.
+
+Run `bun run test:native` (Docker; works from macOS) to drive the built desktop
+app through WebDriver against the disposable IMAP/SMTP server: connecting with
+certificate and password failures, reading and searching, sending (accepted,
+refused and unknown outcomes), restarting offline, and a locked keyring. Each
+test gets a throwaway home directory, D-Bus session and gnome-keyring; logs and
+screenshots go to `evidence/native-e2e/`. When adding a journey to
+`src-tauri/tests/native_e2e.rs`, raise the expected count in
+`tools/native-e2e/in-container.sh`. Real keyring and viewer-isolation checks
+also remain part of the native self-test.
 
 Run `tools/mail-test/run.sh` with Docker for the isolated Dovecot IMAP and
 SMTP integration tests. The SMTP service fails on purpose around message

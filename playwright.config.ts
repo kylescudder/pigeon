@@ -12,7 +12,8 @@ export default defineConfig({
   outputDir: `${artifacts}/results`,
   reporter: [
     ["list"],
-    ...(recordEvidence ? [["json", { outputFile: `${artifacts}/results.json` }] as const] : []),
+    // tests/e2e/verify-results.ts checks this after every full run.
+    ["json", { outputFile: `${artifacts}/results.json` }],
     ["html", { outputFolder: `${artifacts}/report`, open: "never" }],
   ],
   use: {
