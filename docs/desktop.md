@@ -75,7 +75,7 @@ See the README for the snippet and the Hyprland start hook (Hyprland without UWS
 
 ## CI
 
-The `nix` job runs `nix flake check -L` on `ubuntu-latest` (x86_64). It builds and tests the `x86_64-linux` package, core and keyring tests, frontend, native self-test and Home Manager check. Local runs here are aarch64 only.
+The `Check (nix)` job runs `nix flake check -L` on `ubuntu-latest` (x86_64). It builds and tests the `x86_64-linux` package, core and keyring tests, frontend, native self-test and Home Manager check. Local runs here are aarch64 only.
 
 ## Checklist for the x86_64 NixOS machine
 
