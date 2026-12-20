@@ -6,8 +6,10 @@
     "dev": "vite dev --port 1420 --strictPort",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "test": "bun run typecheck && bun run test:e2e",
-    "test:e2e": "playwright test",
+    "test": "bun run typecheck && bun run test:contract && bun run test:e2e",
+    "test:contract": "bun test tests/contract",
+    "test:e2e": "playwright test && bun tests/e2e/verify-results.ts",
+    "test:native": "tools/native-e2e/run.sh",
     "tauri": "tauri"
   },
   "dependencies": {

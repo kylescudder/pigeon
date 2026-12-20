@@ -10,8 +10,10 @@ jobs:
     # x86_64-linux is the supported target.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: cachix/install-nix-action@v31
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
       - name: Verify frontend dependency hashes
         run: |
           tools/update-node-modules-hash.sh
@@ -30,7 +32,9 @@ jobs:
   imap:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - name: Verified TLS, STARTTLS, MIME, read-only sync, and attachment transfer checks
         run: tools/mail-test/run.sh
       - name: Patched parser upstream regression suite
@@ -53,6 +57,8 @@ jobs:
           bun-version: 1.4.4
       - name: Install dependencies
         run: HUSKY=0 bun install --frozen-lockfile
+      - name: Frontend and native command contract
+        run: bun run test:contract
       - name: Install Chromium
         run: bunx --no-install playwright install --with-deps chromium
       - name: Run end-to-end tests
@@ -71,3 +77,23 @@ jobs:
           path: |
             evidence/playwright/
             artifacts/e2e-ci/
+
+  native-e2e:
+    name: Native desktop tests
+    # Drives the built app (real frontend, native commands, encrypted store and
+    # keyring) through WebDriver against the disposable IMAP/SMTP server.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run native desktop journeys
+        run: tools/native-e2e/run.sh
+      - name: Save logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-e2e-evidence
+          retention-days: 7
+          path: evidence/native-e2e/

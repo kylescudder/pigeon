@@ -867,3 +867,30 @@ pub async fn close_mail_body(
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn code(error: MailError) -> &'static str {
+        MailApiError::from(error).code
+    }
+
+    /// The interface branches on these codes (mail-provider.tsx); renaming one
+    /// would silently change what the user sees.
+    #[test]
+    fn errors_the_interface_branches_on_keep_their_codes() {
+        assert_eq!(code(MailError::KeyMissing), "key_missing");
+        assert_eq!(code(MailError::Busy), "busy");
+        assert_eq!(code(MailError::Cancelled), "cancelled");
+        assert_eq!(code(MailError::Restoring), "restoring");
+        assert_eq!(code(MailError::Locked), "locked");
+    }
+
+    #[test]
+    fn error_messages_reach_the_interface_unchanged() {
+        let error = MailApiError::from(MailError::Authentication);
+        assert_eq!(error.code, "authentication");
+        assert!(error.message.contains("rejected your sign-in"));
+    }
+}

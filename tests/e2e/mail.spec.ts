@@ -524,8 +524,7 @@ test("locked store hides decrypted mail, unlock restores it, and invalid searche
   await expect(page.getByRole("button", { name: /Release planning/ })).toHaveCount(0);
 });
 
-test("nested folders show as a collapsible tree", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name.startsWith("narrow"), "the narrow sidebar shows accounts only");
+test("nested folders show as a collapsible tree, or as a folder filter when narrow", async ({ page }, testInfo) => {
   await page.addInitScript(() => {
     const folder = (id: string, name: string, unread: number, delimiter: string | null = "/") => ({ id, account_id: "acc-1", name, kind: name === "INBOX" ? "inbox" : "other", delimiter, total: unread, cached: unread, unread });
     if (!localStorage.getItem("pigeon-fixture-state")) localStorage.setItem("pigeon-fixture-state", JSON.stringify({
@@ -543,6 +542,16 @@ test("nested folders show as a collapsible tree", async ({ page }, testInfo) => 
   });
   await page.goto("/mail?account=acc-1&view=inbox");
   const tree = page.getByRole("tree");
+  if (testInfo.project.name.startsWith("narrow")) {
+    // The narrow sidebar shows accounts only; nested folders stay reachable
+    // through the folder filter.
+    await expect(tree.getByRole("link", { name: /^INBOX/ })).toBeHidden();
+    const filter = page.getByRole("combobox", { name: "Filter by folder", exact: true });
+    await filter.selectOption({ label: "INBOX/Gigs/Polaris" });
+    await expect(page).toHaveURL(/folder=f-polaris/);
+    await expect(filter).toHaveValue("f-polaris");
+    return;
+  }
   await expect(tree.getByRole("link", { name: /^INBOX/ })).toBeVisible();
   await expect(tree.getByRole("link", { name: /Gigs/ })).toHaveCount(0);
   // Collapsed parents add up their children's unread mail.
