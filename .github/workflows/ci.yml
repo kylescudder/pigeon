@@ -7,6 +7,7 @@ on:
 
 jobs:
   nix:
+    name: Check (nix)
     # x86_64-linux is the supported target.
     runs-on: ubuntu-latest
     steps:
@@ -30,6 +31,7 @@ jobs:
       - name: Clippy
         run: nix develop -c cargo clippy --workspace --all-targets -- -D warnings
   imap:
+    name: Check (imap)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -45,7 +47,7 @@ jobs:
           --manifest-path vendor/imap-proto/Cargo.toml
 
   e2e:
-    name: E2E tests
+    name: E2E
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -79,7 +81,7 @@ jobs:
             artifacts/e2e-ci/
 
   native-e2e:
-    name: Native desktop tests
+    name: E2E (desktop)
     # Drives the built app (real frontend, native commands, encrypted store and
     # keyring) through WebDriver against the disposable IMAP/SMTP server.
     runs-on: ubuntu-24.04
